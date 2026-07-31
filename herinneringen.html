@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Herinneringen — SlotLedger</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { bgMain: '#f8fafc', cardBg: '#ffffff', borderCol: '#e2e8f0', textDark: '#0f172a', textMuted: '#64748b', brandAccent: '#1d3557' },
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-bgMain text-textDark font-sans antialiased min-h-screen flex">
+
+    <!-- UNIVERSELE ZIJBALK NAVIGATIE -->
+    <aside class="w-64 bg-cardBg border-r border-borderCol flex flex-col justify-between hidden md:flex">
+        <div>
+            <div class="h-20 flex items-center px-6 border-b border-borderCol">
+                <span class="text-xl font-bold tracking-tight text-brandAccent">SlotLedger</span>
+            </div>
+            <nav class="p-4 space-y-1 text-sm font-medium">
+                <a href="dashboard.html" class="flex items-center px-4 py-3 text-textMuted hover:bg-slate-50 hover:text-textDark rounded-xl">Overzicht</a>
+                <a href="agenda.html" class="flex items-center px-4 py-3 text-textMuted hover:bg-slate-50 hover:text-textDark rounded-xl">Agenda</a>
+                <a href="herinneringen.html" class="flex items-center px-4 py-3 bg-slate-100 text-brandAccent font-semibold rounded-xl">Herinneringen</a>
+                <a href="widget.html" class="flex items-center px-4 py-3 text-textMuted hover:bg-slate-50 hover:text-textDark rounded-xl">Boekingspagina</a>
+            </nav>
+        </div>
+        <div class="p-4 border-t border-borderCol text-xs space-y-1">
+            <p class="font-semibold" id="account-name">Laden...</p>
+            <p class="text-textMuted" id="account-plan-label">Licentie: --</p>
+            <button onclick="localStorage.clear(); location.href='index.html';" class="text-red-600 hover:underline mt-2 block font-medium">Uitloggen</button>
+        </div>
+    </aside>
+
+    <div class="flex-1 p-6 md:p-10 max-w-4xl space-y-8">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight">SMS & WhatsApp Automatisering</h1>
+            <p class="text-sm text-textMuted mt-1">Beheer de sjablonen voor geautomatiseerde herinneringen.</p>
+        </div>
+
+        <div id="content-area" class="bg-cardBg p-6 rounded-2xl border border-borderCol shadow-sm space-y-6">
+            <!-- Dynamisch geladen op basis van plan -->
+        </div>
+    </div>
+
+    <script src="js/slot-api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            await SlotApi.checkAuth();
+            const account = await SlotApi.getAccount();
+            document.getElementById('account-name').textContent = account.name;
+            document.getElementById('account-plan-label').textContent = `Pakket: ${account.plan}`;
+
+            const area = document.getElementById('content-area');
+            if (!account.features.smsReminders) {
+                area.innerHTML = `
+                    <div class="p-6 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl space-y-3">
+                        <h2 class="font-bold text-base">Functie vergrendeld</h2>
+                        <p class="text-xs leading-relaxed">Automatische SMS- en WhatsApp-herinneringen zijn onderdeel van het Pro-pakket. Je hebt momenteel een Starter-licentie.</p>
+                        <button onclick="SlotApi.updateAccountPlan('Pro').then(() => location.reload());" class="px-4 py-2 bg-brandAccent text-white text-xs font-semibold rounded-xl">Upgrade naar Pro</button>
+                    </div>
+                `;
+            } else {
+                area.innerHTML = `
+                    <div class="flex items-center justify-between pb-4 border-b border-borderCol">
+                        <div>
+                            <h3 class="font-semibold text-base">Automatische SMS Herinnering</h3>
+                            <p class="text-xs text-textMuted">Verstuur 24 uur voor de afspraak een herinneringsbericht.</p>
+                        </div>
+                        <input type="checkbox" checked class="w-5 h-5 accent-brandAccent cursor-pointer">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-textMuted uppercase tracking-wider">Berichtsjabloon</label>
+                        <textarea rows="4" class="w-full p-4 bg-slate-50 border border-borderCol rounded-xl text-sm focus:outline-none focus:border-brandAccent">Beste {NAAM}, dit is een herinnering voor uw afspraak ({DIENST}) op {DATUM} om {TIJD}.</textarea>
+                    </div>
+                    <button onclick="alert('Instellingen opgeslagen');" class="bg-brandAccent text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:opacity-90 transition-all">Opslaan</button>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>

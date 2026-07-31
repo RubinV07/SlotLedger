@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="nl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SlotLedger — Het Slimme Boekingsregister voor Zelfstandigen</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { 
+            theme: { 
+                extend: { 
+                    colors: { 
+                        ledgerPaper: '#f4f1ea', 
+                        ledgerInk: '#111110', 
+                        ledgerAccent: '#1d3557', 
+                        ledgerBorder: '#111110',
+                        paperWhite: '#ffffff'
+                    }, 
+                    fontFamily: { 
+                        serifHead: ['Newsreader', 'serif'],
+                        sansGrotesk: ['Space Grotesk', 'sans-serif'] 
+                    } 
+                } 
+            } 
+        }
+    </script>
+</head>
+<body class="bg-ledgerPaper text-ledgerInk font-sansGrotesk antialiased selection:bg-ledgerAccent selection:text-white">
+
+    <!-- Top Ticker Bar -->
+    <div class="bg-ledgerInk text-ledgerPaper text-xs py-2 px-8 font-mono tracking-widest uppercase border-b-2 border-ledgerBorder flex justify-between items-center">
+        <span id="ui-ticker">SLOTLEDGER — DIGITAAL BOEKINGSREGISTER 2026</span>
+        <span id="ui-subticker">14 DAGEN GRATIS PROEF • GEEN INSTALLATIE VEREIST</span>
+    </div>
+
+    <!-- Crystal Clear & Responsive Navbar -->
+    <header class="sticky top-0 z-50 bg-ledgerPaper border-b-2 border-ledgerBorder">
+        <div class="max-w-7xl mx-auto px-8 h-24 flex justify-between items-center">
+            
+            <!-- Brand Logo -->
+            <a href="#" class="font-serifHead text-3xl font-bold tracking-tight italic flex items-center gap-2">
+                SlotLedger<span class="text-ledgerAccent">.</span>
+            </a>
+
+            <!-- Central Navigation Links (Desktop) -->
+            <nav class="hidden lg:flex items-center gap-8 text-xs font-mono uppercase tracking-widest text-ledgerInk font-semibold">
+                <a href="#waarom" class="hover:text-ledgerAccent transition-colors" data-i18n="navWhy">Waarom Wij</a>
+                <a href="#specificaties" class="hover:text-ledgerAccent transition-colors" data-i18n="navFeatures">Specificaties</a>
+                <a href="#reviews" class="hover:text-ledgerAccent transition-colors" data-i18n="navReviews">Ervaringen</a>
+                <a href="#tariefblad" class="hover:text-ledgerAccent transition-colors" data-i18n="navPricing">Tariefblad</a>
+            </nav>
+
+            <!-- Actions: Language Switcher, Login & CTA -->
+            <div class="hidden sm:flex items-center gap-5">
+                <!-- Taal Selector -->
+                <div class="flex items-center gap-1 font-mono text-xs border-2 border-ledgerBorder bg-paperWhite px-2 py-1 shadow-[2px_2px_0px_0px_#111110]">
+                    <button onclick="setLanguage('nl')" id="lang-nl" class="px-2 py-0.5 font-bold uppercase transition-colors bg-ledgerInk text-ledgerPaper">NL</button>
+                    <span class="text-ledgerBorder">|</span>
+                    <button onclick="setLanguage('en')" id="lang-en" class="px-2 py-0.5 font-bold uppercase transition-colors hover:bg-ledgerInk hover:text-ledgerPaper">EN</button>
+                    <span class="text-ledgerBorder">|</span>
+                    <button onclick="setLanguage('fr')" id="lang-fr" class="px-2 py-0.5 font-bold uppercase transition-colors hover:bg-ledgerInk hover:text-ledgerPaper">FR</button>
+                </div>
+
+                <a href="login.html" class="text-xs font-mono uppercase font-semibold px-4 py-2 border-2 border-ledgerBorder hover:bg-ledgerInk hover:text-ledgerPaper transition-colors" data-i18n="login">Inloggen</a>
+                <a href="dashboard.html" class="bg-ledgerAccent text-white text-xs font-mono uppercase font-bold px-6 py-3 border-2 border-ledgerBorder shadow-[4px_4px_0px_0px_#111110] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_0px_#111110] transition-all" data-i18n="startSession">Agenda Openen</a>
+            </div>
+
+            <!-- Mobiele Hamburger Knop -->
+            <button onclick="toggleMobileMenu()" class="lg:hidden p-2 border-2 border-ledgerBorder bg-paperWhite font-mono text-xs font-bold uppercase">
+                Menu
+            </button>
+        </div>
+
+        <!-- Mobiel Uitklapmenu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-paperWhite border-b-2 border-ledgerBorder px-8 py-6 space-y-4 font-mono text-xs uppercase tracking-wider">
+            <a href="#waarom" onclick="toggleMobileMenu()" class="block py-2 border-b border-ledgerBorder/20" data-i18n="navWhy">Waarom Wij</a>
+            <a href="#specificaties" onclick="toggleMobileMenu()" class="block py-2 border-b border-ledgerBorder/20" data-i18n="navFeatures">Specificaties</a>
+            <a href="#reviews" onclick="toggleMobileMenu()" class="block py-2 border-b border-ledgerBorder/20" data-i18n="navReviews">Ervaringen</a>
+            <a href="#tariefblad" onclick="toggleMobileMenu()" class="block py-2 border-b border-ledgerBorder/20" data-i18n="navPricing">Tariefblad</a>
+            <div class="flex items-center justify-between pt-4">
+                <div class="flex gap-1 border-2 border-ledgerBorder bg-ledgerPaper px-2 py-1">
+                    <button onclick="setLanguage('nl'); toggleMobileMenu();" class="px-2 py-0.5 font-bold">NL</button>
+                    <button onclick="setLanguage('en'); toggleMobileMenu();" class="px-2 py-0.5 font-bold">EN</button>
+                    <button onclick="setLanguage('fr'); toggleMobileMenu();" class="px-2 py-0.5 font-bold">FR</button>
+                </div>
+                <a href="login.html" class="font-bold underline" data-i18n="login">Inloggen</a>
+            </div>
+            <a href="dashboard.html" class="block text-center bg-ledgerAccent text-white py-3 border-2 border-ledgerBorder font-bold shadow-[4px_4px_0px_0px_#111110]" data-i18n="startSession">Agenda Openen</a>
+        </div>
+    </header>
+
+    <!-- Editorial Persuasive Hero Section -->
+    <section class="py-24 px-8 max-w-7xl mx-auto border-b-2 border-ledgerBorder">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-8">
+                <span id="hero-tag" class="inline-block font-mono text-xs uppercase tracking-widest bg-ledgerAccent text-white px-3 py-1 mb-6 border-2 border-ledgerBorder"></span>
+                <h1 id="hero-title" class="font-serifHead text-5xl sm:text-7xl font-semibold tracking-tight text-ledgerInk mb-8 leading-[1.05]"></h1>
+                <p id="hero-desc" class="text-lg text-ledgerInk/80 max-w-xl font-normal leading-relaxed mb-10 font-sansGrotesk"></p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="dashboard.html" id="btn-trial" class="bg-ledgerInk text-ledgerPaper font-mono uppercase font-bold px-8 py-4 border-2 border-ledgerBorder shadow-[6px_6px_0px_0px_#1d3557] hover:translate-x-1 hover:translate-y-1 hover:shadow-[2px_2px_0px_0px_#1d3557] transition-all text-center text-xs"></a>
+                    <a href="dashboard.html" id="btn-demo" class="bg-paperWhite text-ledgerInk font-mono uppercase font-bold px-8 py-4 border-2 border-ledgerBorder hover:bg-ledgerInk hover:text-ledgerPaper transition-all text-center text-xs"></a>
+                </div>
+                <!-- Trust Guarantees onder CTA -->
+                <div class="mt-8 flex flex-wrap gap-6 font-mono text-xs text-ledgerInk/70 uppercase">
+                    <span data-i18n="trust1">✓ Geen creditcard vereist</span>
+                    <span data-i18n="trust2">✓ Eenvoudige website widget</span>
+                    <span data-i18n="trust3">✓ Geen no-shows meer</span>
+                </div>
+            </div>
+
+            <!-- Booking Status Preview Box -->
+            <div class="lg:col-span-4">
+                <div class="bg-paperWhite p-8 border-2 border-ledgerBorder shadow-[8px_8px_0px_0px_#111110]">
+                    <div class="font-mono text-xs uppercase tracking-wider text-ledgerInk/60 pb-4 border-b-2 border-ledgerBorder mb-6 flex justify-between">
+                        <span data-i18n="statusTitle">AGENDA STATUS</span>
+                        <span class="text-ledgerAccent font-bold" data-i18n="statusLive">24/7 ONLINE</span>
+                    </div>
+                    <div class="space-y-6 font-mono">
+                        <div>
+                            <span class="text-xs text-ledgerInk/60 block uppercase" data-i18n="bookedLabel">Afspraken (Deze week)</span>
+                            <span id="box-booked" class="text-3xl font-bold text-ledgerInk">34 Gepland</span>
+                        </div>
+                        <div class="bg-ledgerPaper p-4 border-2 border-ledgerBorder">
+                            <span id="box-noshow-label" class="text-xs text-ledgerAccent font-bold block uppercase mb-1" data-i18n="noshowLabel">No-show reductie</span>
+                            <span id="box-noshow" class="text-2xl font-bold text-ledgerInk">98.4% Aanwezig</span>
+                        </div>
+                        <div class="text-xs text-ledgerInk/60 pt-2 border-t border-dashed border-ledgerBorder flex justify-between">
+                            <span data-i18n="sysStatus">Widget sync:</span>
+                            <span class="text-ledgerInk font-bold" data-i18n="sysVerified">Actief & Gekoppeld</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Waarom Kiezen Voor Ons -->
+    <section id="waarom" class="py-24 px-8 max-w-7xl mx-auto border-b-2 border-ledgerBorder bg-paperWhite">
+        <div class="max-w-2xl mb-16">
+            <span class="font-mono text-xs uppercase tracking-widest text-ledgerAccent block mb-3" data-i18n="whySub">HET VOORDEEL</span>
+            <h2 id="why-title" class="font-serifHead text-4xl sm:text-5xl font-semibold tracking-tight uppercase"></h2>
+        </div>
+        <div id="why-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
+    </section>
+
+    <!-- Gecentreerde Specificaties Grid -->
+    <section id="specificaties" class="py-24 px-8 max-w-7xl mx-auto border-b-2 border-ledgerBorder bg-ledgerPaper">
+        <div class="text-center max-w-xl mx-auto mb-16">
+            <span class="font-mono text-xs uppercase tracking-widest text-ledgerAccent block mb-3" data-i18n="specsSub">FUNCTIES & WIDGETS</span>
+            <h2 id="specs-title" class="font-serifHead text-4xl sm:text-5xl font-semibold tracking-tight uppercase">Specificaties</h2>
+        </div>
+        <div id="features-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto"></div>
+    </section>
+
+    <!-- Volledig Dynamische Ervaringen / Reviews -->
+    <section id="reviews" class="py-24 px-8 max-w-7xl mx-auto border-b-2 border-ledgerBorder bg-paperWhite">
+        <div class="text-center max-w-xl mx-auto mb-16">
+            <span class="font-mono text-xs uppercase tracking-widest text-ledgerAccent block mb-3" data-i18n="reviewsSub">SOCIAL PROOF</span>
+            <h2 id="reviews-title" class="font-serifHead text-4xl sm:text-5xl font-semibold tracking-tight uppercase"></h2>
+        </div>
+        <div id="reviews-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto"></div>
+    </section>
+
+    <!-- Dynamic Pricing Section -->
+    <section id="tariefblad" class="py-24 px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-xl mx-auto mb-16">
+            <h2 id="pricing-main-title" class="font-serifHead text-4xl font-semibold uppercase tracking-tight mb-4"></h2>
+            <p id="pricing-sub-title" class="text-ledgerInk/70 text-xs font-mono uppercase tracking-wider"></p>
+        </div>
+
+        <div id="pricing-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-ledgerInk text-ledgerPaper py-12 border-t-2 border-ledgerBorder font-mono text-xs">
+        <div class="max-w-7xl mx-auto px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="font-bold uppercase tracking-wider">SlotLedger B.V.</div>
+            <p id="footer-copy">Alle rechten voorbehouden. Tijdloos ontworpen voor zelfstandigen.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ====================================================================
+        // CENTRALE CONFIGURATIE & VERTALINGEN VOOR HET BOEKINGSSYSTEEM
+        // ====================================================================
+        const AppConfig = {
+            currentLang: 'nl',
+            translations: {
+                nl: {
+                    ticker: "SLOTLEDGER — DIGITAAL BOEKINGSREGISTER 2026",
+                    subticker: "14 DAGEN GRATIS PROEF • GEEN INSTALLATIE VEREIST",
+                    navWhy: "Waarom Wij",
+                    navFeatures: "Specificaties",
+                    navReviews: "Ervaringen",
+                    navPricing: "Tariefblad",
+                    login: "Inloggen",
+                    startSession: "Agenda Openen",
+                    heroTag: "Voor zelfstandigen die klaar zijn met eindeloos bellen en berichten",
+                    heroTitle: "Boekingen regelen zich vanaf nu vanzelf.",
+                    heroDesc: "Geen gemiste oproepen of administratieve chaos meer. SlotLedger plaatst een strakke boekingswidget op je website en stuurt automatisch herinneringen naar je klanten.",
+                    trialBtn: "Start 14 dagen gratis proefperiode",
+                    demoBtn: "Bekijk live boekingswidget",
+                    trust1: "✓ Geen creditcard vereist",
+                    trust2: "✓ Eenvoudige website widget",
+                    trust3: "✓ Geen no-shows meer",
+                    statusTitle: "AGENDA STATUS",
+                    statusLive: "24/7 ONLINE",
+                    bookedLabel: "Afspraken (Deze week)",
+                    noshowLabel: "No-show reductie",
+                    sysStatus: "Widget sync:",
+                    sysVerified: "Actief & Gekoppeld",
+                    whySub: "HET VOORDEEL",
+                    whyTitle: "Waarom dienstverleners overstappen op SlotLedger.",
+                    specsSub: "FUNCTIES & WIDGETS",
+                    specsTitle: "Specificaties",
+                    reviewsSub: "ERVARINGEN UIT DE PRAKTIJK",
+                    reviewsTitle: "Wat ondernemers zeggen.",
+                    pricingTitle: "Vaste en heldere tarieven",
+                    pricingSub: "Volledig aanpasbaar via de centrale configuratie.",
+                    chooseStarter: "Activeer Starter",
+                    choosePro: "Activeer Pro",
+                    popularBadge: "Standaard Keuze",
+                    footerCopy: "Alle rechten voorbehouden. Tijdloos ontworpen voor zelfstandige ondernemers."
+                },
+                en: {
+                    ticker: "SLOTLEDGER — DIGITAL BOOKING REGISTER 2026",
+                    subticker: "14-DAY FREE TRIAL • NO INSTALLATION REQUIRED",
+                    navWhy: "Why Us",
+                    navFeatures: "Specifications",
+                    navReviews: "Testimonials",
+                    navPricing: "Pricing",
+                    login: "Sign In",
+                    startSession: "Open Calendar",
+                    heroTag: "For independents done with endless phone calls and messages",
+                    heroTitle: "Bookings manage themselves from now on.",
+                    heroDesc: "No more missed calls or administrative chaos. SlotLedger embeds a clean booking widget on your website and automatically texts reminder alerts to clients.",
+                    trialBtn: "Start 14-day free trial",
+                    demoBtn: "View live booking widget",
+                    trust1: "✓ No credit card required",
+                    trust2: "✓ Simple website widget",
+                    trust3: "✓ Zero no-shows",
+                    statusTitle: "CALENDAR STATUS",
+                    statusLive: "24/7 ONLINE",
+                    bookedLabel: "Appointments (This week)",
+                    noshowLabel: "No-show reduction",
+                    sysStatus: "Widget sync:",
+                    sysVerified: "Active & Synced",
+                    whySub: "THE ADVANTAGE",
+                    whyTitle: "Why service providers switch to SlotLedger.",
+                    specsSub: "FEATURES & WIDGETS",
+                    specsTitle: "Specifications",
+                    reviewsSub: "REAL WORLD REVIEWS",
+                    reviewsTitle: "Trusted by entrepreneurs.",
+                    pricingTitle: "Clear & Transparent Pricing",
+                    pricingSub: "Fully customizable via central admin configuration.",
+                    chooseStarter: "Activate Starter",
+                    choosePro: "Activate Pro",
+                    popularBadge: "Standard Choice",
+                    footerCopy: "All rights reserved. Timelessly designed for independent entrepreneurs."
+                },
+                fr: {
+                    ticker: "SLOTLEDGER — REGISTRE DE RÉSERVATION 2026",
+                    subticker: "ESSAI GRATUIT DE 14 JOURS • AUCUNE INSTALLATION",
+                    navWhy: "Pourquoi Nous",
+                    navFeatures: "Spécifications",
+                    navReviews: "Avis",
+                    navPricing: "Tarifs",
+                    login: "Connexion",
+                    startSession: "Ouvrir l'agenda",
+                    heroTag: "Pour les indépendants fatigués des appels incessants et des messages",
+                    heroTitle: "Gérez vos réservations en toute autonomie.",
+                    heroDesc: "Plus d'appels manqués ni de chaos administratif. SlotLedger intègre un widget de réservation élégant sur votre site et envoie des rappels automatiques.",
+                    trialBtn: "Essai gratuit de 14 jours",
+                    demoBtn: "Voir le widget en direct",
+                    trust1: "✓ Aucune carte bancaire requise",
+                    trust2: "✓ Widget web simple",
+                    trust3: "✓ Zéro absence",
+                    statusTitle: "ÉTAT DE L'AGENDA",
+                    statusLive: "24/7 EN LIGNE",
+                    bookedLabel: "Rendez-vous (Cette semaine)",
+                    noshowLabel: "Réduction des absences",
+                    sysStatus: "Synchro widget :",
+                    sysVerified: "Actif & Connecté",
+                    whySub: "L'AVANTAGE",
+                    whyTitle: "Pourquoi les prestataires choisissent SlotLedger.",
+                    specsSub: "FONCTIONNALITÉS",
+                    specsTitle: "Spécifications",
+                    reviewsSub: "AVIS CLIENTS",
+                    reviewsTitle: "Ce que disent les entrepreneurs.",
+                    pricingTitle: "Tarifs clairs et fixes",
+                    pricingSub: "Modifiable instantanément via la configuration centrale.",
+                    chooseStarter: "Activer Starter",
+                    choosePro: "Activer Pro",
+                    popularBadge: "Choix Standard",
+                    footerCopy: "Tous droits réservés. Conception intemporelle pour entrepreneurs."
+                }
+            },
+            whyCards: [
+                {
+                    title: { nl: "24/7 Online Boeken", en: "24/7 Online Booking", fr: "Réservation 24h/24" },
+                    desc: { nl: "Klanten plannen zelf een afspraak wanneer het hen uitkomt, ook buiten jouw openingstijden.", en: "Clients schedule appointments whenever it suits them, even outside business hours.", fr: "Vos clients planifient un rendez-vous à tout moment, même en dehors de vos horaires." }
+                },
+                {
+                    title: { nl: "Geen No-Shows Meer", en: "Zero No-Shows", fr: "Zéro Absence" },
+                    desc: { nl: "Geautomatiseerde e-mail- en SMS-herinneringen zorgen ervoor dat klanten hun afspraak niet vergeten.", en: "Automated email and SMS reminders ensure clients never forget their appointment.", fr: "Des rappels automatisés par e-mail et SMS garantissent qu'aucun client n'oublie son rendez-vous." }
+                },
+                {
+                    title: { nl: "Simpele Widget", en: "Simple Website Widget", fr: "Widget Web Simple" },
+                    desc: { nl: "Plak één simpele code op je bestaande website en je professionele boekingspagina staat live.", en: "Paste a single piece of code onto your existing website and your booking page goes live.", fr: "Collez un simple code sur votre site web existant et votre page de réservation est en ligne." }
+                }
+            ],
+            features: [
+                {
+                    number: "[ 01 ]",
+                    title: { nl: "Flexibele Agendabeheer", en: "Flexible Schedule Management", fr: "Gestion Flexible" },
+                    desc: { nl: "Stel eenvoudig je openingstijden, pauzes en vakanties in. De agenda past zich direct aan.", en: "Easily set your opening hours, breaks, and holidays. The calendar adapts instantly.", fr: "Définissez facilement vos horaires d'ouverture, pauses et vacances." }
+                },
+                {
+                    number: "[ 02 ]",
+                    title: { nl: "Klantendossiers & Notities", en: "Client Profiles & Notes", fr: "Profils Clients & Notes" },
+                    desc: { nl: "Houd per klant de geschiedenis, voorkeuren en eerdere afspraken overzichtelijk bij.", en: "Keep track of history, preferences, and previous appointments per client.", fr: "Suivez l'historique, les préférences et les rendez-vous précédents de chaque client." }
+                },
+                {
+                    number: "[ 03 ]",
+                    title: { nl: "Online Betalingen", en: "Online Payments", fr: "Paiements en Ligne" },
+                    desc: { nl: "Laat klanten direct bij het boeken afrekenen via iDEAL of Bancontact ter voorkoming van uitval.", en: "Allow clients to pay instantly upon booking via secure payment methods.", fr: "Permettez aux clients de régler directement lors de la réservation." }
+                }
+            ],
+            testimonials: [
+                {
+                    quote: { 
+                        nl: "Sinds ik SlotLedger gebruik is mijn telefoontjes-drukte met 80% afgenomen en boeken klanten nu 's avonds laat al hun afspraak.", 
+                        en: "Since using SlotLedger, my phone call volume dropped by 80% and clients now book appointments late at night.", 
+                        fr: "Depuis que j'utilise SlotLedger, mes appels ont chuté de 80% et mes clients réservent tard le soir." 
+                    },
+                    author: "Dave de Vries",
+                    role: { nl: "Kapsalonhouder, Utrecht", en: "Salon Owner, Utrecht", fr: "Coiffeur, Bruxelles" }
+                },
+                {
+                    quote: { 
+                        nl: "Geen vergeten afspraken meer dankzij de automatische sms-herinneringen. Het heeft mij direct extra omzet opgeleverd.", 
+                        en: "No more forgotten appointments thanks to automated SMS reminders. It directly increased my revenue.", 
+                        fr: "Plus de rendez-vous oubliés grâce aux rappels SMS automatisés. Cela a directement boosté mon chiffre d'affaires." 
+                    },
+                    author: "Martine Leroy",
+                    role: { nl: "Pedicure & Schoonheidsspecialist, Gent", en: "Pedicurist & Beautician, Ghent", fr: "Esthéticienne, Namur" }
+                }
+            ],
+            plans: [
+                {
+                    name: "Starter",
+                    price: "12",
+                    period: { nl: "/ maand", en: "/ month", fr: "/ mois" },
+                    desc: { nl: "Voor de zelfstandige die online wil starten met boekingen.", en: "For independents wanting to start online bookings cleanly.", fr: "Pour l'indépendant qui souhaite débuter la réservation en ligne." },
+                    features: {
+                        nl: ["Onbeperkt afspraken en boekingen", "1 agenda & website widget", "E-mail herinneringen"],
+                        en: ["Unlimited appointments & bookings", "1 calendar & website widget", "Email reminders"],
+                        fr: ["Rendez-vous et réservations illimités", "1 agenda & widget web", "Rappels par e-mail"]
+                    },
+                    popular: false
+                },
+                {
+                    name: "Pro",
+                    price: "24",
+                    period: { nl: "/ maand", en: "/ month", fr: "/ mois" },
+                    desc: { nl: "Voor volledige automatisering inclusief SMS-herinneringen en online betalingen.", en: "For full automation including SMS reminders and online payments.", fr: "Pour une automatisation complète incluant rappels SMS et paiements." },
+                    features: {
+                        nl: ["Alles uit het Starter pakket", "Geautomatiseerde SMS-herinneringen", "Online betalingen (iDEAL/Stripe)", "Klantendossiers & notities"],
+                        en: ["Everything in Starter", "Automated SMS reminders", "Online payments (Stripe)", "Client profiles & notes"],
+                        fr: ["Tout du forfait Starter", "Rappels SMS automatisés", "Paiements en ligne (Stripe)", "Profils clients & notes"]
+                    },
+                    popular: true
+                }
+            ]
+        };
+
+        // ====================================================================
+        // FUNCTIES VOOR MOBIEL MENU & TAALWISSEL
+        // ====================================================================
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function setLanguage(lang) {
+            AppConfig.currentLang = lang;
+
+            ['nl', 'en', 'fr'].forEach(l => {
+                const btn = document.getElementById(`lang-${l}`);
+                if (btn) {
+                    if (l === lang) {
+                        btn.className = "px-2 py-0.5 font-bold uppercase transition-colors bg-ledgerInk text-ledgerPaper";
+                    } else {
+                        btn.className = "px-2 py-0.5 font-bold uppercase transition-colors hover:bg-ledgerInk hover:text-ledgerPaper";
+                    }
+                }
+            });
+
+            const t = AppConfig.translations[lang];
+
+            document.getElementById('ui-ticker').textContent = t.ticker;
+            document.getElementById('ui-subticker').textContent = t.subticker;
+            
+            document.querySelectorAll('[data-i18n="navWhy"]').forEach(el => el.textContent = t.navWhy);
+            document.querySelectorAll('[data-i18n="navFeatures"]').forEach(el => el.textContent = t.navFeatures);
+            document.querySelectorAll('[data-i18n="navReviews"]').forEach(el => el.textContent = t.navReviews);
+            document.querySelectorAll('[data-i18n="navPricing"]').forEach(el => el.textContent = t.navPricing);
+            document.querySelectorAll('[data-i18n="login"]').forEach(el => el.textContent = t.login);
+            document.querySelectorAll('[data-i18n="startSession"]').forEach(el => el.textContent = t.startSession);
+
+            document.getElementById('hero-tag').textContent = t.heroTag;
+            document.getElementById('hero-title').textContent = t.heroTitle;
+            document.getElementById('hero-desc').textContent = t.heroDesc;
+            document.getElementById('btn-trial').textContent = t.trialBtn;
+            document.getElementById('btn-demo').textContent = t.demoBtn;
+
+            document.querySelector('[data-i18n="trust1"]').textContent = t.trust1;
+            document.querySelector('[data-i18n="trust2"]').textContent = t.trust2;
+            document.querySelector('[data-i18n="trust3"]').textContent = t.trust3;
+
+            document.querySelector('[data-i18n="statusTitle"]').textContent = t.statusTitle;
+            document.querySelector('[data-i18n="statusLive"]').textContent = t.statusLive;
+            document.querySelector('[data-i18n="bookedLabel"]').textContent = t.bookedLabel;
+            document.querySelector('[data-i18n="noshowLabel"]').textContent = t.noshowLabel;
+            document.querySelector('[data-i18n="sysStatus"]').textContent = t.sysStatus;
+            document.querySelector('[data-i18n="sysVerified"]').textContent = t.sysVerified;
+
+            document.getElementById('why-title').textContent = t.whyTitle;
+            document.getElementById('specs-title').textContent = t.specsTitle;
+            document.getElementById('reviews-title').textContent = t.reviewsTitle;
+
+            document.getElementById('pricing-main-title').textContent = t.pricingTitle;
+            document.getElementById('pricing-sub-title').textContent = t.pricingSub;
+            document.getElementById('footer-copy').textContent = t.footerCopy;
+
+            const whyContainer = document.getElementById('why-grid');
+            whyContainer.innerHTML = AppConfig.whyCards.map(w => `
+                <div class="p-8 border-2 border-ledgerBorder bg-ledgerPaper shadow-[4px_4px_0px_0px_#111110]">
+                    <h3 class="font-serifHead text-2xl font-semibold mb-3">${w.title[lang]}</h3>
+                    <p class="text-ledgerInk/80 text-sm leading-relaxed">${w.desc[lang]}</p>
+                </div>
+            `).join('');
+
+            const featuresContainer = document.getElementById('features-grid');
+            featuresContainer.innerHTML = AppConfig.features.map(f => `
+                <div class="p-8 border-2 border-ledgerBorder bg-paperWhite shadow-[4px_4px_0px_0px_#111110] flex flex-col justify-between">
+                    <div>
+                        <span class="font-mono text-xs font-bold text-ledgerAccent uppercase block mb-4">${f.number}</span>
+                        <h3 class="font-serifHead text-2xl font-semibold uppercase mb-3">${f.title[lang]}</h3>
+                        <p class="text-ledgerInk/70 text-sm leading-relaxed font-sansGrotesk">${f.desc[lang]}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            const reviewsContainer = document.getElementById('reviews-grid');
+            reviewsContainer.innerHTML = AppConfig.testimonials.map(r => `
+                <div class="p-8 border-2 border-ledgerBorder bg-ledgerPaper shadow-[6px_6px_0px_0px_#111110] flex flex-col justify-between">
+                    <p class="text-base font-serifHead italic mb-6">"${r.quote[lang]}"</p>
+                    <div class="border-t-2 border-ledgerBorder pt-4 font-mono text-xs">
+                        <span class="font-bold block uppercase">${r.author}</span>
+                        <span class="text-ledgerInk/60">${r.role[lang]}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            const pricingContainer = document.getElementById('pricing-grid');
+            pricingContainer.innerHTML = AppConfig.plans.map(p => `
+                <div class="bg-paperWhite p-10 border-2 border-ledgerBorder ${p.popular ? 'shadow-[8px_8px_0px_0px_#1d3557]' : 'shadow-[8px_8px_0px_0px_#111110]'} flex flex-col justify-between relative">
+                    ${p.popular ? `<div class="absolute -top-3.5 right-6 bg-ledgerAccent text-white font-mono text-xs font-bold uppercase px-3 py-1 border-2 border-ledgerBorder">${t.popularBadge}</div>` : ''}
+                    <div>
+                        <span class="font-mono text-xs font-bold uppercase tracking-widest bg-ledgerPaper px-2 py-1 border-2 border-ledgerBorder">${p.name}</span>
+                        <div class="font-serifHead text-5xl font-bold my-6">€ ${p.price} <span class="text-xs font-mono text-ledgerInk/60 font-normal">${p.period[lang]}</span></div>
+                        <p class="text-sm text-ledgerInk/80 mb-8 font-sansGrotesk">${p.desc[lang]}</p>
+                        <ul class="space-y-3 text-xs font-mono uppercase mb-8 border-t-2 border-ledgerBorder pt-6">
+                            ${p.features[lang].map(feat => `<li>✓ ${feat}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <a href="dashboard.html" class="block text-center ${p.popular ? 'bg-ledgerAccent text-white' : 'bg-ledgerPaper text-ledgerInk'} font-mono uppercase font-bold py-4 border-2 border-ledgerBorder shadow-[4px_4px_0px_0px_#111110] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_0px_#111110] transition-all text-xs">
+                        ${p.popular ? t.choosePro : t.chooseStarter}
+                    </a>
+                </div>
+            `).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setLanguage('nl');
+        });
+    </script>
+</body>
+</html>

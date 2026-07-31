@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — SlotLedger</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { bgMain: '#f8fafc', cardBg: '#ffffff', borderCol: '#e2e8f0', textDark: '#0f172a', textMuted: '#64748b', brandAccent: '#1d3557' },
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-bgMain text-textDark font-sans antialiased min-h-screen flex">
+
+    <!-- UNIVERSELE ZIJBALK NAVIGATIE -->
+    <aside class="w-64 bg-cardBg border-r border-borderCol flex flex-col justify-between hidden md:flex">
+        <div>
+            <div class="h-20 flex items-center px-6 border-b border-borderCol">
+                <span class="text-xl font-bold tracking-tight text-brandAccent">SlotLedger</span>
+            </div>
+            <nav class="p-4 space-y-1 text-sm font-medium">
+                <a href="dashboard.html" class="flex items-center px-4 py-3 bg-slate-100 text-brandAccent font-semibold rounded-xl">Overzicht</a>
+                <a href="agenda.html" class="flex items-center px-4 py-3 text-textMuted hover:bg-slate-50 hover:text-textDark rounded-xl">Agenda</a>
+                <a href="herinneringen.html" class="flex items-center px-4 py-3 text-textMuted hover:bg-slate-50 hover:text-textDark rounded-xl">Herinneringen</a>
+                <a href="widget.html" class="flex items-center px-4 py-3 text-textMuted hover:bg-slate-50 hover:text-textDark rounded-xl">Boekingspagina</a>
+            </nav>
+        </div>
+        <div class="p-4 border-t border-borderCol text-xs space-y-1">
+            <p class="font-semibold" id="account-name">Laden...</p>
+            <p class="text-textMuted" id="account-plan-label">Licentie: --</p>
+            <button onclick="localStorage.clear(); location.href='index.html';" class="text-red-600 hover:underline mt-2 block font-medium">Uitloggen</button>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+        <main class="p-6 md:p-10 max-w-7xl mx-auto w-full space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight" id="welcome-title">Welkom terug</h1>
+                    <p class="text-sm text-textMuted mt-1">Overzicht van de actieve praktijkinstellingen en planning.</p>
+                </div>
+                <div class="flex gap-3">
+                    <a href="book.html" target="_blank" class="bg-white border border-borderCol px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-50 transition-all">Open Klantpagina</a>
+                    <a href="agenda.html" class="bg-brandAccent text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:opacity-90 transition-all text-center">Nieuwe afspraak</a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 bg-cardBg rounded-2xl border border-borderCol shadow-sm p-6 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h2 class="font-bold text-lg">Geplande Afspraken</h2>
+                        <span id="appt-count" class="text-xs font-semibold px-2.5 py-1 bg-slate-100 rounded-full text-textMuted">0 totaal</span>
+                    </div>
+                    <div id="appointments-container" class="divide-y divide-borderCol text-sm">
+                        <p class="text-textMuted py-4">Gegevens laden...</p>
+                    </div>
+                </div>
+
+                <div id="feature-box" class="bg-cardBg p-6 rounded-2xl border border-borderCol shadow-sm space-y-4"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/slot-api.js"></script>
+    <script>
+        async function renderDashboard() {
+            await SlotApi.checkAuth();
+            const account = await SlotApi.getAccount();
+            
+            document.getElementById('account-name').textContent = account.name;
+            document.getElementById('account-plan-label').textContent = `Pakket: ${account.plan}`;
+            document.getElementById('welcome-title').textContent = `Welkom terug, ${account.name}`;
+
+            const featureBox = document.getElementById('feature-box');
+            if (account.features.smsReminders) {
+                featureBox.innerHTML = `
+                    <h3 class="font-bold text-base">SMS en WhatsApp Automatisering</h3>
+                    <p class="text-xs text-textMuted leading-relaxed">Actief voor jouw account. Klanten ontvangen automatisch herinneringen.</p>
+                    <div class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl font-medium">
+                        Status: Operationeel (99.2% aanwezigheid)
+                    </div>
+                    <a href="herinneringen.html" class="text-xs font-semibold text-brandAccent hover:underline block pt-2">Beheer berichtsjablonen</a>
+                `;
+            } else {
+                featureBox.innerHTML = `
+                    <h3 class="font-bold text-base">SMS en WhatsApp Automatisering</h3>
+                    <p class="text-xs text-textMuted leading-relaxed">Deze functionaliteit is onderdeel van het Pro-pakket.</p>
+                    <div class="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-xl">
+                        Je gebruikt momenteel het Starter pakket.
+                    </div>
+                    <button onclick="SlotApi.updateAccountPlan('Pro').then(() => renderDashboard());" class="w-full py-2 bg-brandAccent text-white text-xs font-semibold rounded-xl hover:opacity-90">
+                        Upgrade naar Pro
+                    </button>
+                `;
+            }
+
+            const appts = await SlotApi.getAppointments();
+            document.getElementById('appt-count').textContent = `${appts.length} totaal`;
+            const container = document.getElementById('appointments-container');
+            
+            if (appts.length === 0) {
+                container.innerHTML = `<p class="text-textMuted py-4">Geen afspraken gevonden.</p>`;
+                return;
+            }
+
+            container.innerHTML = appts.map(a => `
+                <div class="py-4 flex justify-between items-center">
+                    <div>
+                        <p class="font-semibold">${a.clientName} <span class="text-xs font-normal text-textMuted">(${a.service})</span></p>
+                        <p class="text-xs text-textMuted">${a.date} om ${a.time} ${a.phone ? '• ' + a.phone : ''}</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">${a.status}</span>
+                        <button onclick="SlotApi.cancelAppointment(${a.id})" class="text-xs text-red-600 hover:underline">Verwijder</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', renderDashboard);
+        window.addEventListener('storage', renderDashboard);
+    </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda — SlotLedger</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { bgMain: '#f8fafc', cardBg: '#ffffff', borderCol: '#e2e8f0', textDark: '#0f172a', textMuted: '#64748b', brandAccent: '#1d3557' },
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-bgMain text-textDark font-sans antialiased min-h-screen flex">
+
+    <!-- UNIVERSELE ZIJBALK NAVIGATIE -->
+    <aside class="w-64 bg-cardBg border-r border-borderCol flex flex-col justify-between hidden md:flex">
+        <div>
+            <div class="h-20 flex items-center px-6 border-b border-borderCol">
+                <span class="text-xl font-bold tracking-tight text-brandAccent">SlotLedger</span>
+            </div>
+            <nav class="p-4 space-y-1 text-sm font-medium">
+                <a href="dashboard.html" class="flex items-center px-4 py-3 text-textMuted hover:bg-slate-50 hover:text-textDark rounded-xl">Overzicht</a>
+                <a href="agenda.html" class="flex items-center px-4 py-3 bg-slate-100 text-brandAccent font-semibold rounded-xl">Agenda</a>
+                <a href="herinneringen.html" class="flex items-center px-4 py-3 text-textMuted hover:bg-slate-50 hover:text-textDark rounded-xl">Herinneringen</a>
+                <a href="widget.html" class="flex items-center px-4 py-3 text-textMuted hover:bg-slate-50 hover:text-textDark rounded-xl">Boekingspagina</a>
+            </nav>
+        </div>
+        <div class="p-4 border-t border-borderCol text-xs space-y-1">
+            <p class="font-semibold" id="account-name">Laden...</p>
+            <p class="text-textMuted" id="account-plan-label">Licentie: --</p>
+            <button onclick="localStorage.clear(); location.href='index.html';" class="text-red-600 hover:underline mt-2 block font-medium">Uitloggen</button>
+        </div>
+    </aside>
+
+    <div class="flex-1 p-6 md:p-10 max-w-7xl mx-auto space-y-8">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight">Agenda & Boekingsregister</h1>
+            <p class="text-sm text-textMuted mt-1">Beheer alle geplande afspraken of voer handmatig een klant in.</p>
+        </div>
+
+        <div class="bg-cardBg p-6 rounded-2xl border border-borderCol shadow-sm space-y-4">
+            <h2 class="font-semibold text-base">Handmatig Afspraak Invoeren</h2>
+            <form id="add-form" class="grid grid-cols-1 sm:grid-cols-4 gap-4 text-sm">
+                <input type="text" id="name" placeholder="Naam klant" required class="px-4 py-2.5 bg-slate-50 border border-borderCol rounded-xl focus:outline-none focus:border-brandAccent">
+                <input type="text" id="service" placeholder="Dienst / Behandeling" required class="px-4 py-2.5 bg-slate-50 border border-borderCol rounded-xl focus:outline-none focus:border-brandAccent">
+                <input type="date" id="date" required class="px-4 py-2.5 bg-slate-50 border border-borderCol rounded-xl focus:outline-none focus:border-brandAccent">
+                <div class="flex gap-2">
+                    <input type="text" id="time" placeholder="12:00" required class="w-28 px-4 py-2.5 bg-slate-50 border border-borderCol rounded-xl focus:outline-none focus:border-brandAccent">
+                    <button type="submit" class="flex-1 bg-brandAccent text-white font-semibold rounded-xl py-2.5 hover:opacity-90 transition-all">Toevoegen</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="bg-cardBg rounded-2xl border border-borderCol shadow-sm overflow-hidden">
+            <div class="p-6 border-b border-borderCol font-semibold">Alle Boekingen</div>
+            <div id="full-list" class="divide-y divide-borderCol text-sm">
+                <div class="p-6 text-center text-textMuted">Laden van boekingen...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/slot-api.js"></script>
+    <script>
+        async function loadAll() {
+            await SlotApi.checkAuth();
+            const account = await SlotApi.getAccount();
+            document.getElementById('account-name').textContent = account.name;
+            document.getElementById('account-plan-label').textContent = `Pakket: ${account.plan}`;
+
+            const appts = await SlotApi.getAppointments();
+            const list = document.getElementById('full-list');
+            if(appts.length === 0) {
+                list.innerHTML = `<div class="p-6 text-center text-textMuted">Geen afspraken gepland.</div>`;
+                return;
+            }
+            list.innerHTML = appts.map(a => `
+                <div class="p-5 flex justify-between items-center hover:bg-slate-50">
+                    <div>
+                        <p class="font-semibold">${a.clientName} <span class="text-xs font-normal text-textMuted">(${a.service})</span></p>
+                        <p class="text-xs text-textMuted">${a.date} om ${a.time}</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs text-emerald-600 font-medium px-2.5 py-1 bg-emerald-50 rounded-full border border-emerald-100">${a.status}</span>
+                        <button onclick="SlotApi.cancelAppointment(${a.id})" class="text-xs text-red-600 hover:underline">Verwijderen</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAll();
+            document.getElementById('add-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await SlotApi.addAppointment({
+                    clientName: document.getElementById('name').value,
+                    service: document.getElementById('service').value,
+                    date: document.getElementById('date').value,
+                    time: document.getElementById('time').value
+                });
+                document.getElementById('add-form').reset();
+                loadAll();
+            });
+        });
+
+        window.addEventListener('storage', loadAll);
+    </script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boek een afspraak</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { pageBg: '#fdfbf7', cardBox: '#ffffff', lineBorder: '#e6e4df', darkText: '#222222', mutedText: '#666666', primaryBtn: '#111111' },
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-pageBg text-darkText font-sans antialiased min-h-screen flex items-center justify-center p-6">
+
+    <div class="max-w-xl w-full bg-cardBox border border-lineBorder p-8 md:p-12 shadow-sm rounded-2xl space-y-8">
+        
+        <!-- Header van de dienstverlener -->
+        <div class="border-b border-lineBorder pb-6 space-y-1">
+            <span class="text-xs font-semibold uppercase tracking-widest text-mutedText">Online Boekingsomgeving</span>
+            <h1 class="text-2xl font-bold tracking-tight">Kapsalon De Vries</h1>
+            <p class="text-sm text-mutedText">Selecteer een dienst en kies een beschikbaar moment.</p>
+        </div>
+
+        <!-- Boekingsformulier voor de klant -->
+        <form id="client-booking-form" class="space-y-6">
+            
+            <div class="space-y-2">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-mutedText">Kies een behandeling</label>
+                <select id="service-select" required class="w-full p-3.5 bg-pageBg border border-lineBorder rounded-xl text-sm focus:outline-none focus:border-primaryBtn">
+                    <option value="Knippen en Fohnen">Knippen en Fohnen (30 min) - EUR 35,00</option>
+                    <option value="Baard Trimmen">Baard Trimmen (20 min) - EUR 22,50</option>
+                    <option value="Kleuring en Styling">Kleuring en Styling (90 min) - EUR 85,00</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-mutedText">Datum</label>
+                    <input type="date" id="booking-date" required class="w-full p-3.5 bg-pageBg border border-lineBorder rounded-xl text-sm focus:outline-none focus:border-primaryBtn">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-mutedText">Tijdstip</label>
+                    <select id="booking-time" required class="w-full p-3.5 bg-pageBg border border-lineBorder rounded-xl text-sm focus:outline-none focus:border-primaryBtn">
+                        <option value="09:00">09:00 uur</option>
+                        <option value="10:30">10:30 uur</option>
+                        <option value="13:00">13:00 uur</option>
+                        <option value="15:00">15:00 uur</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-mutedText">Uw Volledige Naam</label>
+                <input type="text" id="client-name" placeholder="Bijv. Jan Jansen" required class="w-full p-3.5 bg-pageBg border border-lineBorder rounded-xl text-sm focus:outline-none focus:border-primaryBtn">
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-mutedText">Mobiel Nummer (voor herinnering)</label>
+                <input type="tel" id="client-phone" placeholder="+31 6 00000000" required class="w-full p-3.5 bg-pageBg border border-lineBorder rounded-xl text-sm focus:outline-none focus:border-primaryBtn">
+            </div>
+
+            <button type="submit" class="w-full py-4 bg-primaryBtn text-white font-semibold rounded-xl text-sm tracking-wide hover:opacity-90 transition-all">
+                Afspraak Definitief Maken
+            </button>
+        </form>
+
+        <div id="success-message" class="hidden p-6 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2 text-center">
+            <h2 class="font-bold text-emerald-900 text-base">Boeking succesvol ontvangen</h2>
+            <p class="text-xs text-emerald-700 leading-relaxed">Er is een bevestiging en herinneringsnotificatie ingeregeld voor uw afspraak. U kunt dit venster sluiten.</p>
+        </div>
+
+    </div>
+
+    <script src="js/slot-api.js"></script>
+    <script>
+        document.getElementById('client-booking-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                clientName: document.getElementById('client-name').value,
+                service: document.getElementById('service-select').value,
+                date: document.getElementById('booking-date').value,
+                time: document.getElementById('booking-time').value,
+                phone: document.getElementById('client-phone').value
+            };
+
+            await SlotApi.addAppointment(data);
+            
+            document.getElementById('client-booking-form').style.display = 'none';
+            document.getElementById('success-message').classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
